@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0A2540">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PenyuTrack">
+<title>PenyuTrack — Sistem Pemantauan Penyu</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ocean-deep: #0A2540;
+  --ocean-mid: #0E3A6E;
+  --ocean-blue: #1557A0;
+  --ocean-bright: #1E88E5;
+  --ocean-light: #42A5F5;
+  --ocean-foam: #90CAF9;
+  --ocean-pale: #E3F2FD;
+  --teal-acc: #00BCD4;
+  --teal-light: #B2EBF2;
+  --sand: #FFF8E1;
+  --sand-warm: #FFE082;
+  --white: #FFFFFF;
+  --text-on-dark: rgba(255,255,255,0.95);
+  --text-muted-dark: rgba(255,255,255,0.6);
+  --text-hint-dark: rgba(255,255,255,0.35);
+  --surface: rgba(255,255,255,0.06);
+  --surface-hover: rgba(255,255,255,0.1);
+  --border: rgba(255,255,255,0.12);
+  --border-bright: rgba(255,255,255,0.25);
+  --danger: #EF5350;
+  --success: #66BB6A;
+  --warning: #FFA726;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.35);
+  --shadow-sm: 0 4px 16px rgba(0,0,0,0.2);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; overscroll-behavior: none; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ocean-deep);
+  color: var(--text-on-dark);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Ocean background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% -10%, #1557A0 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, #00BCD4 0%, transparent 55%),
+    linear-gradient(175deg, #0A2540 0%, #0E3A6E 40%, #0A2540 100%);
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  z-index: 0;
+  pointer-events: none;
+}
+
+.app { position: relative; z-index: 1; max-width: 430px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ===== SPLASH SCREEN ===== */
+#splash {
+  position: fixed; inset: 0; z-index: 999;
+  background: var(--ocean-deep);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  animation: splashOut 0.5s ease 2.2s forwards;
+}
+#splash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 50% 30%, #1557A0 0%, transparent 70%);
+}
+.splash-turtle {
+  font-size: 72px;
+  animation: turtleFloat 1.5s ease-in-out infinite;
+  position: relative; z-index: 1;
+}
+.splash-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 36px;
+  color: var(--white);
+  margin-top: 16px;
+  position: relative; z-index: 1;
+  letter-spacing: -0.5px;
+}
+.splash-sub {
+  font-size: 13px;
+  color: var(--text-muted-dark);
+  margin-top: 8px;
+  position: relative; z-index: 1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.splash-loader {
+  width: 180px;
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-top: 48px;
+  position: relative; z-index: 1;
+  overflow: hidden;
+}
+.splash-loader::after {
+  content: '';
+  position: absolute;
+  left: -100%;
+  top: 0; height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--ocean-light), var(--teal-acc));
+  animation: loaderSlide 1.8s ease forwards;
+}
+@keyframes turtleFloat { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-12px) rotate(5deg)} }
+@keyframes loaderSlide { 0%{left:-100%} 100%{left:100%} }
+@keyframes splashOut { 0%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1.05);pointer-events:none;visibility:hidden} }
+
+/* ===== HEADER ===== */
+.header {
+  padding: 56px 20px 20px;
+  position: relative;
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.header-logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--ocean-bright), var(--teal-acc));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 15px rgba(30,136,229,0.4);
+}
+.logo-text { font-family: 'DM Serif Display', serif; font-size: 20px; letter-spacing: -0.3px; }
+.header-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--ocean-foam);
+  font-weight: 500;
+}
+.header-greeting {
+  font-size: 13px;
+  color: var(--text-muted-dark);
+  margin-bottom: 4px;
+  font-weight: 300;
+}
+.header-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+.header-title span { color: var(--ocean-foam); font-style: italic; }
+
+/* ===== ISLAND SELECTOR ===== */
+.island-scroller {
+  padding: 0 20px 0;
+  margin-bottom: 4px;
+}
+.island-scroll-inner {
+  display: flex; gap: 8px;
+  overflow-x: auto; padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.island-scroll-inner::-webkit-scrollbar { display: none; }
+.island-chip {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--text-muted-dark);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-weight: 400;
+}
+.island-chip.active {
+  background: linear-gradient(135deg, var(--ocean-bright), var(--ocean-light));
+  border-color: transparent;
+  color: var(--white);
+  font-weight: 500;
+  box-shadow: 0 4px 15px rgba(30,136,229,0.35);
+}
+
+/* ===== STATS CARDS ===== */
+.stats-section { padding: 16px 20px 0; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, background 0.15s;
+}
+.stat-card:active { transform: scale(0.97); }
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: -20px; right: -20px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+.stat-card.accent {
+  background: linear-gradient(135deg, rgba(30,136,229,0.3), rgba(0,188,212,0.2));
+  border-color: rgba(66,165,245,0.3);
+}
+.stat-card.accent2 {
+  background: linear-gradient(135deg, rgba(0,188,212,0.25), rgba(102,187,106,0.15));
+  border-color: rgba(0,188,212,0.3);
+}
+.stat-icon { font-size: 22px; margin-bottom: 10px; display: block; }
+.stat-value { font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -1px; }
+.stat-label { font-size: 12px; color: var(--text-muted-dark); margin-top: 6px; font-weight: 400; line-height: 1.3; }
+.stat-badge {
+  display: inline-block;
+  background: rgba(102,187,106,0.25);
+  color: #A5D6A7;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 6px;
+  font-weight: 500;
+}
+.stat-badge.warn { background: rgba(255,167,38,0.2); color: #FFCC80; }
+
+/* ===== SECTION HEADERS ===== */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 20px 12px;
+}
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  letter-spacing: -0.3px;
+}
+.section-link {
+  font-size: 13px;
+  color: var(--ocean-light);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* ===== MONTHLY BAR CHART ===== */
+.chart-card {
+  margin: 0 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  overflow: hidden;
+}
+.chart-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.chart-sub { font-size: 12px; color: var(--text-muted-dark); margin-bottom: 16px; }
+.bars { display: flex; gap: 6px; align-items: flex-end; height: 80px; }
+.bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar-wrap { width: 100%; border-radius: 4px 4px 0 0; background: var(--border); position: relative; overflow: hidden; }
+.bar-fill { width: 100%; background: linear-gradient(180deg, var(--ocean-light), var(--ocean-bright)); border-radius: 4px 4px 0 0; transition: height 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+.bar-fill.teal { background: linear-gradient(180deg, var(--teal-acc), #0097A7); }
+.bar-month { font-size: 9px; color: var(--text-hint-dark); font-weight: 500; text-transform: uppercase; }
+.chart-legend { display: flex; gap: 16px; margin-top: 12px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted-dark); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: rgba(10,37,64,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  z-index: 100;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; padding: 6px 0;
+  transition: all 0.2s;
+  position: relative;
+}
+.nav-icon { font-size: 22px; transition: transform 0.2s; }
+.nav-label { font-size: 10px; color: var(--text-hint-dark); font-weight: 500; letter-spacing: 0.3px; }
+.nav-item.active .nav-icon { transform: translateY(-2px); }
+.nav-item.active .nav-label { color: var(--ocean-light); }
+.nav-active-dot {
+  position: absolute; bottom: 2px;
+  width: 4px; height: 4px;
+  background: var(--ocean-light);
+  border-radius: 50%;
+  opacity: 0; transition: opacity 0.2s;
+}
+.nav-item.active .nav-active-dot { opacity: 1; }
+
+/* ===== SCREENS ===== */
+.screen { display: none; flex-direction: column; padding-bottom: 90px; animation: fadeUp 0.3s ease; }
+.screen.active { display: flex; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+#screen-home { padding-bottom: 90px; }
+
+/* ===== INPUT FORM ===== */
+.form-section { padding: 0 20px; margin-bottom: 14px; }
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 10px;
+}
+.form-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ocean-foam);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.form-card-title .title-icon { font-size: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.form-row:last-child { margin-bottom: 0; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1/-1; }
+.form-label { font-size: 11px; color: var(--text-muted-dark); font-weight: 500; letter-spacing: 0.3px; }
+.form-input {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--text-on-dark);
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.form-input:focus {
+  outline: none;
+  border-color: var(--ocean-light);
+  background: rgba(30,136,229,0.12);
+}
+.form-input option { background: var(--ocean-deep); }
+textarea.form-input { resize: none; min-height: 80px; font-size: 14px; }
+.form-input::placeholder { color: var(--text-hint-dark); }
+
+/* RAM sub-section */
+.ram-section { margin-bottom: 14px; }
+.ram-header {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--radius-sm);
+}
+.ram-badge {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+.ram-badge.lpp { background: rgba(30,136,229,0.3); color: var(--ocean-foam); }
+.ram-badge.sfc { background: rgba(0,188,212,0.3); color: var(--teal-light); }
+.ram-title { font-size: 12px; color: var(--text-muted-dark); font-weight: 400; }
+.num-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.num-label { font-size: 10px; color: var(--text-hint-dark); margin-bottom: 4px; }
+.num-input {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--white);
+  font-size: 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  width: 100%;
+  text-align: center;
+  transition: all 0.2s;
+}
+.num-input:focus {
+  outline: none;
+  border-color: var(--ocean-light);
+  background: rgba(30,136,229,0.15);
+}
+
+/* Save button */
+.btn-save {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: calc(100% - 40px);
+  margin: 0 20px 12px;
+  background: linear-gradient(135deg, var(--ocean-bright), var(--ocean-light));
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 18px;
+  color: var(--white);
+  font-size: 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(30,136,229,0.4);
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+.btn-save:active { transform: scale(0.97); box-shadow: 0 4px 15px rgba(30,136,229,0.3); }
+.btn-clear {
+  display: block;
+  width: calc(100% - 40px);
+  margin: 0 20px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  color: var(--text-muted-dark);
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-clear:active { background: var(--surface-hover); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%) translateY(-20px);
+  background: linear-gradient(135deg, #1B5E20, #2E7D32);
+  color: white;
+  padding: 14px 24px;
+  border-radius: 30px;
+  font-size: 14px; font-weight: 500;
+  z-index: 999;
+  opacity: 0;
+  transition: all 0.3s;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== REKOD SCREEN ===== */
+.filter-bar {
+  padding: 12px 20px;
+  display: flex; gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-chip {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--text-muted-dark);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.filter-chip.active {
+  background: rgba(30,136,229,0.25);
+  border-color: var(--ocean-bright);
+  color: var(--ocean-foam);
+}
+.record-list { padding: 0 20px; }
+.record-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 10px;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.record-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--ocean-bright), var(--teal-acc));
+  border-radius: 3px 0 0 3px;
+}
+.record-card:active { transform: scale(0.98); }
+.record-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.record-pulau { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.record-date { font-size: 12px; color: var(--text-muted-dark); margin-top: 2px; }
+.record-bulan {
+  font-size: 11px; font-weight: 600;
+  background: rgba(30,136,229,0.25);
+  color: var(--ocean-foam);
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+.record-stats { display: flex; gap: 16px; }
+.record-stat .rs-val { font-size: 18px; font-weight: 600; }
+.record-stat .rs-label { font-size: 10px; color: var(--text-muted-dark); margin-top: 2px; }
+.record-note { font-size: 12px; color: var(--text-hint-dark); margin-top: 10px; font-style: italic; border-top: 1px solid var(--border); padding-top: 8px; }
+.empty-state { text-align: center; padding: 48px 20px; }
+.empty-icon { font-size: 56px; opacity: 0.3; display: block; margin-bottom: 16px; }
+.empty-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text-muted-dark); }
+.empty-sub { font-size: 13px; color: var(--text-hint-dark); margin-top: 6px; }
+
+/* ===== RINGKASAN SCREEN ===== */
+.ringkasan-island-sel { padding: 0 20px 12px; }
+.ringkasan-island-sel select.form-input { font-size: 14px; }
+.table-wrapper {
+  margin: 0 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.rtable { width: 100%; border-collapse: collapse; }
+.rtable th {
+  background: rgba(255,255,255,0.06);
+  padding: 10px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ocean-foam);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.rtable th:first-child { text-align: left; }
+.rtable td {
+  padding: 10px 12px;
+  font-size: 13px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: var(--text-on-dark);
+}
+.rtable td:first-child { text-align: left; font-weight: 600; font-size: 12px; }
+.rtable tr:last-child td { border-bottom: none; background: rgba(30,136,229,0.12); font-weight: 600; }
+.rate-good { color: #A5D6A7; }
+.rate-mid { color: #FFE082; }
+.rate-low { color: #EF9A9A; }
+
+/* ===== SCREEN HEADERS ===== */
+.screen-header {
+  padding: 56px 20px 16px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+.screen-header-title { font-family: 'DM Serif Display', serif; font-size: 28px; letter-spacing: -0.5px; }
+.screen-header-sub { font-size: 13px; color: var(--text-muted-dark); margin-top: 4px; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<!-- Splash -->
+<div id="splash">
+  <div class="splash-turtle">🐢</div>
+  <div class="splash-title">PenyuTrack</div>
+  <div class="splash-sub">Sistem Pemantauan Penyu</div>
+  <div class="splash-loader"></div>
+</div>
+
+<!-- App -->
+<div class="app">
+
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="header">
+      <div class="header-top">
+        <div class="header-logo">
+          <div class="logo-icon">🐢</div>
+          <div class="logo-text">PenyuTrack</div>
+        </div>
+        <div class="header-pill" id="year-pill">2026</div>
+      </div>
+      <div class="header-greeting">Selamat datang,</div>
+      <div class="header-title">Rekod <span>Pendaratan</span><br>& Kutipan Telur</div>
+    </div>
+
+    <div class="island-scroller">
+      <div class="island-scroll-inner">
+        <button class="island-chip active" onclick="selectIsland('all',this)">Semua Pulau</button>
+        <button class="island-chip" onclick="selectIsland('PTB',this)">P.T. Besar</button>
+        <button class="island-chip" onclick="selectIsland('PSB',this)">P. Satang Besar</button>
+        <button class="island-chip" onclick="selectIsland('PTK',this)">P.T. Kechil</button>
+      </div>
+    </div>
+
+    <div class="stats-section">
+      <div class="stats-grid" id="stat-grid"></div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">Aktiviti Bulanan</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Jumlah Telur Diram</div>
+      <div class="chart-sub" id="chart-period">Rekod keseluruhan 2026</div>
+      <div class="bars" id="chart-bars"></div>
+      <div class="bars" style="height:16px;margin-top:2px" id="chart-labels"></div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#42A5F5"></div>RAM LPP</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#00BCD4"></div>RAM SFC</div>
+      </div>
+    </div>
+
+    <div style="height:10px"></div>
+  </div>
+
+  <!-- INPUT SCREEN -->
+  <div id="screen-input" class="screen">
+    <div class="screen-header">
+      <div>
+        <div class="screen-header-title">Input Data</div>
+        <div class="screen-header-sub">Tambah rekod pendaratan baru</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-card">
+        <div class="form-card-title"><span class="title-icon">📍</span>Maklumat Asas</div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">Pulau</div>
+            <select class="form-input" id="i-pulau">
+              <option value="PTB">P. Talang-Talang Besar</option>
+              <option value="PSB">P. Satang Besar</option>
+              <option value="PTK">P. Talang-Talang Kechil</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Bulan</div>
+            <select class="form-input" id="i-bulan">
+              <option>JAN</option><option>FEB</option><option>MAC</option>
+              <option>APRIL</option><option>MEI</option><option>JUN</option>
+              <option>JULAI</option><option>OGOS</option><option>SEPT</option>
+              <option>OKTO</option><option>NOV</option><option>DIS</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">Tarikh</div>
+            <input type="date" class="form-input" id="i-tarikh">
+          </div>
+          <div class="form-group">
+            <div class="form-label">Penyu / Sarang</div>
+            <input type="number" class="form-input" id="i-sarang" min="0" value="0" placeholder="0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bilangan Penyu -->
+    <div class="form-section">
+      <div class="form-card">
+        <div class="form-card-title"><span class="title-icon">🐢</span>Bilangan Penyu</div>
+        <div class="ram-section">
+          <div class="ram-header"><span class="ram-badge lpp">RAM LPP</span><span class="ram-title">Bilangan penyu</span></div>
+          <div class="num-inputs">
+            <div><div class="num-label">BERTAG</div><input type="number" class="num-input" id="lpp-bil-b" min="0" value="0"></div>
+            <div><div class="num-label">TAK BERTAG</div><input type="number" class="num-input" id="lpp-bil-tb" min="0" value="0"></div>
+          </div>
+        </div>
+        <div class="ram-section">
+          <div class="ram-header"><span class="ram-badge sfc">RAM SFC</span><span class="ram-title">Bilangan penyu</span></div>
+          <div class="num-inputs">
+            <div><div class="num-label">BERTAG</div><input type="number" class="num-input" id="sfc-bil-b" min="0" value="0"></div>
+            <div><div class="num-label">TAK BERTAG</div><input type="number" class="num-input" id="sfc-bil-tb" min="0" value="0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Telur Diram -->
+    <div class="form-section">
+      <div class="form-card">
+        <div class="form-card-title"><span class="title-icon">🥚</span>Jumlah Telur Diram</div>
+        <div class="ram-section">
+          <div class="ram-header"><span class="ram-badge lpp">RAM LPP</span></div>
+          <div class="num-inputs">
+            <div><div class="num-label">BERTAG</div><input type="number" class="num-input" id="lpp-diram-b" min="0" value="0"></div>
+            <div><div class="num-label">TAK BERTAG</div><input type="number" class="num-input" id="lpp-diram-tb" min="0" value="0"></div>
+          </div>
+        </div>
+        <div class="ram-section" style="margin-top:12px">
+          <div class="ram-header"><span class="ram-badge sfc">RAM SFC</span></div>
+          <div class="num-inputs">
+            <div><div class="num-label">BERTAG</div><input type="number" class="num-input" id="sfc-diram-b" min="0" value="0"></div>
+            <div><div class="num-label">TAK BERTAG</div><input type="number" class="num-input" id="sfc-diram-tb" min="0" value="0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Telur Menetas -->
+    <div class="form-section">
+      <div class="form-card">
+        <div class="form-card-title"><span class="title-icon">🌊</span>Telur Menetas</div>
+        <div class="ram-section">
+          <div class="ram-header"><span class="ram-badge lpp">RAM LPP</span></div>
+          <div class="num-inputs">
+            <div><div class="num-label">BERTAG</div><input type="number" class="num-input" id="lpp-men-b" min="0" value="0"></div>
+            <div><div class="num-label">TAK BERTAG</div><input type="number" class="num-input" id="lpp-men-tb" min="0" value="0"></div>
+          </div>
+        </div>
+        <div class="ram-section" style="margin-top:12px">
+          <div class="ram-header"><span class="ram-badge sfc">RAM SFC</span></div>
+          <div class="num-inputs">
+            <div><div class="num-label">BERTAG</div><input type="number" class="num-input" id="sfc-men-b" min="0" value="0"></div>
+            <div><div class="num-label">TAK BERTAG</div><input type="number" class="num-input" id="sfc-men-tb" min="0" value="0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Telur Buruk + Dikeluarkan -->
+    <div class="form-section">
+      <div class="form-card">
+        <div class="form-card-title"><span class="title-icon">⚠️</span>Telur Buruk</div>
+        <div class="ram-section">
+          <div class="ram-header"><span class="ram-badge lpp">RAM LPP</span></div>
+          <div class="num-inputs">
+            <div><div class="num-label">BERTAG</div><input type="number" class="num-input" id="lpp-bur-b" min="0" value="0"></div>
+            <div><div class="num-label">TAK BERTAG</div><input type="number" class="num-input" id="lpp-bur-tb" min="0" value="0"></div>
+          </div>
+        </div>
+        <div class="ram-section" style="margin-top:12px">
+          <div class="ram-header"><span class="ram-badge sfc">RAM SFC</span></div>
+          <div class="num-inputs">
+            <div><div class="num-label">BERTAG</div><input type="number" class="num-input" id="sfc-bur-b" min="0" value="0"></div>
+            <div><div class="num-label">TAK BERTAG</div><input type="number" class="num-input" id="sfc-bur-tb" min="0" value="0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-card">
+        <div class="form-card-title"><span class="title-icon">📋</span>Maklumat Tambahan</div>
+        <div class="form-row">
+          <div class="form-group full">
+            <div class="form-label">Jumlah Telur Dikeluarkan</div>
+            <input type="number" class="form-input" id="i-dikeluar" min="0" value="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full">
+            <div class="form-label">Catatan</div>
+            <textarea class="form-input" id="i-catatan" placeholder="Masukkan catatan jika ada..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-save" onclick="saveRecord()">
+      <span>💾</span> Simpan Rekod
+    </button>
+    <button class="btn-clear" onclick="clearForm()">Kosongkan Borang</button>
+  </div>
+
+  <!-- REKOD SCREEN -->
+  <div id="screen-rekod" class="screen">
+    <div class="screen-header">
+      <div>
+        <div class="screen-header-title">Rekod</div>
+        <div class="screen-header-sub" id="rekod-count">Semua rekod tersimpan</div>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-chip active" onclick="filterRekod('',this)">Semua</button>
+      <button class="filter-chip" onclick="filterRekod('PTB',this)">P.T. Besar</button>
+      <button class="filter-chip" onclick="filterRekod('PSB',this)">Satang Besar</button>
+      <button class="filter-chip" onclick="filterRekod('PTK',this)">P.T. Kechil</button>
+    </div>
+
+    <div class="record-list" id="record-list"></div>
+  </div>
+
+  <!-- RINGKASAN SCREEN -->
+  <div id="screen-ringkasan" class="screen">
+    <div class="screen-header">
+      <div>
+        <div class="screen-header-title">Ringkasan</div>
+        <div class="screen-header-sub">Data bulanan per pulau</div>
+      </div>
+    </div>
+
+    <div class="ringkasan-island-sel">
+      <select class="form-input" id="r-pulau" onchange="renderRingkasan()">
+        <option value="PTB">Pulau Talang-Talang Besar</option>
+        <option value="PSB">Pulau Satang Besar</option>
+        <option value="PTK">Pulau Talang-Talang Kechil</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper" style="overflow-x:auto">
+      <table class="rtable" id="r-table"></table>
+    </div>
+
+    <div style="height:16px"></div>
+  </div>
+
+</div><!-- end app -->
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="switchScreen('home',this)" id="nav-home">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Utama</div>
+    <div class="nav-active-dot"></div>
+  </div>
+  <div class="nav-item" onclick="switchScreen('input',this)" id="nav-input">
+    <div class="nav-icon">➕</div>
+    <div class="nav-label">Input</div>
+    <div class="nav-active-dot"></div>
+  </div>
+  <div class="nav-item" onclick="switchScreen('rekod',this)" id="nav-rekod">
+    <div class="nav-icon">📋</div>
+    <div class="nav-label">Rekod</div>
+    <div class="nav-active-dot"></div>
+  </div>
+  <div class="nav-item" onclick="switchScreen('ringkasan',this)" id="nav-ringkasan">
+    <div class="nav-icon">📊</div>
+    <div class="nav-label">Ringkasan</div>
+    <div class="nav-active-dot"></div>
+  </div>
+</nav>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const MONTHS = ['JAN','FEB','MAC','APRIL','MEI','JUN','JULAI','OGOS','SEPT','OKTO','NOV','DIS'];
+const PULAU = {PTB:'P. Talang-Talang Besar', PSB:'P. Satang Besar', PTK:'P. Talang-Talang Kechil'};
+let records = JSON.parse(localStorage.getItem('penyu_v1') || '[]');
+let currentIsland = 'all';
+let currentFilter = '';
+
+// Init
+document.getElementById('i-tarikh').value = new Date().toISOString().split('T')[0];
+document.getElementById('i-bulan').selectedIndex = new Date().getMonth();
+
+function switchScreen(name, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'rekod') renderRekod();
+  if (name === 'ringkasan') renderRingkasan();
+  if (name === 'home') renderHome();
+  window.scrollTo(0,0);
+}
+
+function selectIsland(island, el) {
+  currentIsland = island;
+  document.querySelectorAll('.island-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderHome();
+}
+
+function getFiltered(island) {
+  return island === 'all' ? records : records.filter(r => r.pulau === island);
+}
+
+function sum(arr, key) { return arr.reduce((a,b) => a + (Number(b[key]) || 0), 0); }
+
+function renderHome() {
+  const data = getFiltered(currentIsland);
+  const totalDiram = sum(data,'lpp_diram_b')+sum(data,'lpp_diram_tb')+sum(data,'sfc_diram_b')+sum(data,'sfc_diram_tb');
+  const totalMen = sum(data,'lpp_men_b')+sum(data,'lpp_men_tb')+sum(data,'sfc_men_b')+sum(data,'sfc_men_tb');
+  const totalBur = sum(data,'lpp_bur_b')+sum(data,'lpp_bur_tb')+sum(data,'sfc_bur_b')+sum(data,'sfc_bur_tb');
+  const totalSarang = sum(data,'sarang');
+  const rate = totalDiram > 0 ? Math.round(totalMen / totalDiram * 100) : 0;
+
+  document.getElementById('stat-grid').innerHTML = `
+    <div class="stat-card accent">
+      <span class="stat-icon">🐢</span>
+      <div class="stat-value">${totalSarang}</div>
+      <div class="stat-label">Jumlah Sarang / Rekod</div>
+      <div class="stat-badge">${records.length} entri</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🥚</span>
+      <div class="stat-value">${totalDiram.toLocaleString()}</div>
+      <div class="stat-label">Telur Diram</div>
+      <div class="stat-badge warn">LPP + SFC</div>
+    </div>
+    <div class="stat-card accent2">
+      <span class="stat-icon">🌊</span>
+      <div class="stat-value">${totalMen.toLocaleString()}</div>
+      <div class="stat-label">Telur Menetas</div>
+      <div class="stat-badge">${rate}% kadar</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">⚠️</span>
+      <div class="stat-value">${totalBur.toLocaleString()}</div>
+      <div class="stat-label">Telur Buruk</div>
+      <div class="stat-badge warn">${totalDiram > 0 ? Math.round(totalBur/totalDiram*100) : 0}% gagal</div>
+    </div>
+  `;
+
+  // Chart
+  const maxLPP = Math.max(1, ...MONTHS.map(m => {
+    const md = data.filter(r => r.bulan === m);
+    return sum(md,'lpp_diram_b') + sum(md,'lpp_diram_tb');
+  }));
+  const maxSFC = Math.max(1, ...MONTHS.map(m => {
+    const md = data.filter(r => r.bulan === m);
+    return sum(md,'sfc_diram_b') + sum(md,'sfc_diram_tb');
+  }));
+  const maxAll = Math.max(maxLPP, maxSFC, 1);
+
+  const barsHTML = MONTHS.map(m => {
+    const md = data.filter(r => r.bulan === m);
+    const lpp = sum(md,'lpp_diram_b') + sum(md,'lpp_diram_tb');
+    const sfc = sum(md,'sfc_diram_b') + sum(md,'sfc_diram_tb');
+    const h1 = Math.round(lpp / maxAll * 72);
+    const h2 = Math.round(sfc / maxAll * 72);
+    return `<div class="bar-item">
+      <div class="bar-wrap" style="height:72px;display:flex;align-items:flex-end;gap:2px;background:none">
+        <div style="flex:1;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;height:72px;display:flex;align-items:flex-end">
+          <div class="bar-fill" style="height:${h1}px"></div>
+        </div>
+        <div style="flex:1;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;height:72px;display:flex;align-items:flex-end">
+          <div class="bar-fill teal" style="height:${h2}px"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('chart-bars').innerHTML = barsHTML;
+  document.getElementById('chart-labels').innerHTML = MONTHS.map(m =>
+    `<div class="bar-item"><span class="bar-month">${m.substring(0,3)}</span></div>`
+  ).join('');
+}
+
+function saveRecord() {
+  const r = {
+    id: Date.now(),
+    pulau: document.getElementById('i-pulau').value,
+    bulan: document.getElementById('i-bulan').value,
+    tarikh: document.getElementById('i-tarikh').value,
+    sarang: +document.getElementById('i-sarang').value || 0,
+    lpp_bil_b: +document.getElementById('lpp-bil-b').value || 0,
+    lpp_bil_tb: +document.getElementById('lpp-bil-tb').value || 0,
+    sfc_bil_b: +document.getElementById('sfc-bil-b').value || 0,
+    sfc_bil_tb: +document.getElementById('sfc-bil-tb').value || 0,
+    lpp_diram_b: +document.getElementById('lpp-diram-b').value || 0,
+    lpp_diram_tb: +document.getElementById('lpp-diram-tb').value || 0,
+    sfc_diram_b: +document.getElementById('sfc-diram-b').value || 0,
+    sfc_diram_tb: +document.getElementById('sfc-diram-tb').value || 0,
+    lpp_men_b: +document.getElementById('lpp-men-b').value || 0,
+    lpp_men_tb: +document.getElementById('lpp-men-tb').value || 0,
+    sfc_men_b: +document.getElementById('sfc-men-b').value || 0,
+    sfc_men_tb: +document.getElementById('sfc-men-tb').value || 0,
+    lpp_bur_b: +document.getElementById('lpp-bur-b').value || 0,
+    lpp_bur_tb: +document.getElementById('lpp-bur-tb').value || 0,
+    sfc_bur_b: +document.getElementById('sfc-bur-b').value || 0,
+    sfc_bur_tb: +document.getElementById('sfc-bur-tb').value || 0,
+    dikeluar: +document.getElementById('i-dikeluar').value || 0,
+    catatan: document.getElementById('i-catatan').value.trim()
+  };
+  records.push(r);
+  localStorage.setItem('penyu_v1', JSON.stringify(records));
+  showToast('✅ Rekod berjaya disimpan!');
+  renderHome();
+}
+
+function clearForm() {
+  ['i-sarang','lpp-bil-b','lpp-bil-tb','sfc-bil-b','sfc-bil-tb',
+   'lpp-diram-b','lpp-diram-tb','sfc-diram-b','sfc-diram-tb',
+   'lpp-men-b','lpp-men-tb','sfc-men-b','sfc-men-tb',
+   'lpp-bur-b','lpp-bur-tb','sfc-bur-b','sfc-bur-tb','i-dikeluar']
+  .forEach(id => { const el = document.getElementById(id); if(el) el.value = 0; });
+  document.getElementById('i-catatan').value = '';
+  showToast('🗑️ Borang dikosongkan');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function filterRekod(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderRekod();
+}
+
+function renderRekod() {
+  const data = currentFilter ? records.filter(r => r.pulau === currentFilter) : records;
+  const sub = `${data.length} rekod`;
+  document.getElementById('rekod-count').textContent = sub;
+
+  if (!data.length) {
+    document.getElementById('record-list').innerHTML = `
+      <div class="empty-state">
+        <span class="empty-icon">🐢</span>
+        <div class="empty-title">Tiada rekod lagi</div>
+        <div class="empty-sub">Tambah rekod melalui tab Input</div>
+      </div>`;
+    return;
+  }
+
+  const sorted = [...data].reverse();
+  document.getElementById('record-list').innerHTML = sorted.map(r => {
+    const diram = (+r.lpp_diram_b||0)+(+r.lpp_diram_tb||0)+(+r.sfc_diram_b||0)+(+r.sfc_diram_tb||0);
+    const men = (+r.lpp_men_b||0)+(+r.lpp_men_tb||0)+(+r.sfc_men_b||0)+(+r.sfc_men_tb||0);
+    const rate = diram > 0 ? Math.round(men/diram*100) : 0;
+    const rateClass = rate >= 70 ? 'rate-good' : rate >= 40 ? 'rate-mid' : diram > 0 ? 'rate-low' : '';
+    return `<div class="record-card">
+      <div class="record-top">
+        <div>
+          <div class="record-pulau">${PULAU[r.pulau]}</div>
+          <div class="record-date">${r.tarikh || '—'}</div>
+        </div>
+        <div class="record-bulan">${r.bulan}</div>
+      </div>
+      <div class="record-stats">
+        <div class="record-stat">
+          <div class="rs-val">${r.sarang}</div>
+          <div class="rs-label">Sarang</div>
+        </div>
+        <div class="record-stat">
+          <div class="rs-val">${diram}</div>
+          <div class="rs-label">Telur Diram</div>
+        </div>
+        <div class="record-stat">
+          <div class="rs-val">${men}</div>
+          <div class="rs-label">Menetas</div>
+        </div>
+        <div class="record-stat">
+          <div class="rs-val ${rateClass}">${diram > 0 ? rate + '%' : '—'}</div>
+          <div class="rs-label">Kadar</div>
+        </div>
+      </div>
+      ${r.catatan ? `<div class="record-note">${r.catatan}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderRingkasan() {
+  const pulau = document.getElementById('r-pulau').value;
+  const data = records.filter(r => r.pulau === pulau);
+
+  const rows = MONTHS.map(m => {
+    const md = data.filter(r => r.bulan === m);
+    const lb = sum(md,'lpp_diram_b'), lt = sum(md,'lpp_diram_tb');
+    const sb = sum(md,'sfc_diram_b'), st = sum(md,'sfc_diram_tb');
+    const men = sum(md,'lpp_men_b')+sum(md,'lpp_men_tb')+sum(md,'sfc_men_b')+sum(md,'sfc_men_tb');
+    const bur = sum(md,'lpp_bur_b')+sum(md,'lpp_bur_tb')+sum(md,'sfc_bur_b')+sum(md,'sfc_bur_tb');
+    const total = lb+lt+sb+st;
+    const rate = total > 0 ? Math.round(men/total*100) : 0;
+    const rc = rate >= 70 ? 'rate-good' : rate >= 40 ? 'rate-mid' : total > 0 ? 'rate-low' : '';
+    return `<tr>
+      <td>${m}</td>
+      <td>${lb+lt}</td>
+      <td>${sb+st}</td>
+      <td>${men}</td>
+      <td>${bur}</td>
+      <td class="${rc}">${total > 0 ? rate+'%' : '—'}</td>
+    </tr>`;
+  });
+
+  const totalLPP = sum(data,'lpp_diram_b')+sum(data,'lpp_diram_tb');
+  const totalSFC = sum(data,'sfc_diram_b')+sum(data,'sfc_diram_tb');
+  const totalMen = sum(data,'lpp_men_b')+sum(data,'lpp_men_tb')+sum(data,'sfc_men_b')+sum(data,'sfc_men_tb');
+  const totalBur = sum(data,'lpp_bur_b')+sum(data,'lpp_bur_tb')+sum(data,'sfc_bur_b')+sum(data,'sfc_bur_tb');
+  const totalAll = totalLPP + totalSFC;
+  const overallRate = totalAll > 0 ? Math.round(totalMen/totalAll*100) : 0;
+
+  document.getElementById('r-table').innerHTML = `
+    <thead><tr>
+      <th>Bulan</th>
+      <th>LPP</th>
+      <th>SFC</th>
+      <th>Menetas</th>
+      <th>Buruk</th>
+      <th>Kadar</th>
+    </tr></thead>
+    <tbody>
+      ${rows.join('')}
+      <tr>
+        <td>JUMLAH</td>
+        <td>${totalLPP}</td>
+        <td>${totalSFC}</td>
+        <td>${totalMen}</td>
+        <td>${totalBur}</td>
+        <td>${totalAll > 0 ? overallRate+'%' : '—'}</td>
+      </tr>
+    </tbody>`;
+}
+
+// Init render
+renderHome();
+renderRekod();
+renderRingkasan();
+</script>
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
